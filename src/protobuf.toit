@@ -170,7 +170,10 @@ PROTOBUF-WIRE-TYPE-END-GROUP      ::= 4
 PROTOBUF-WIRE-TYPE-32BIT          ::= 5
 
 class Reader_ implements Reader:
-  bytes_/ByteArray ::= ?
+  // Used to construct default values. Every type decodes these bytes as its default value.
+  static ZEROES_ ::= #[0, 0, 0, 0, 0, 0, 0, 0]
+
+  bytes_/ByteArray := ?
 
   read-offset_/int := 0
   msg-end/int? := null
@@ -184,15 +187,19 @@ class Reader_ implements Reader:
 
   read-varint_ -> int:
     i := varint.decode bytes_ read-offset_
-    skip-varint_ i
+    skip-varint_
     return i
+
+  /** Reads a length, and checks that the data fits into the enclosing message. */
+  read-size_ -> int:
+    size := read-varint_
+    end := msg-end or bytes_.size
+    if not 0 <= size <= end - read-offset_: throw "OUT_OF_BOUNDS"
+    return size
 
   peek-varint_ -> int:
     i := varint.decode bytes_ read-offset_
     return i
-
-  skip-varint_ i/int:
-    read-offset_ += varint.size i
 
   skip-varint_:
     read-offset_ += varint.byte-size --offset=read-offset_ bytes_
@@ -211,8 +218,12 @@ class Reader_ implements Reader:
       return read-varint_
     else if PROTOBUF-TYPE-SINT64 <= protobuf-type <= PROTOBUF-TYPE-SINT32:
       result := read-varint_
-      return (result >> 1) ^ -(result & 1)
-    else if protobuf-type == PROTOBUF-TYPE-FIXED32 or protobuf-type == PROTOBUF-TYPE-SFIXED32:
+      return (result >>> 1) ^ -(result & 1)
+    else if protobuf-type == PROTOBUF-TYPE-FIXED32:
+      result := LITTLE-ENDIAN.uint32 bytes_ read-offset_
+      read-offset_ += 4
+      return result
+    else if protobuf-type == PROTOBUF-TYPE-SFIXED32:
       result := LITTLE-ENDIAN.int32 bytes_ read-offset_
       read-offset_ += 4
       return result
@@ -225,12 +236,12 @@ class Reader_ implements Reader:
     else if protobuf-type == PROTOBUF-TYPE-BOOL:
       return read-varint_ != 0
     else if protobuf-type == PROTOBUF-TYPE-STRING:
-      size := read-varint_
+      size := read-size_
       result := bytes_.to-string read-offset_ read-offset_+size
       read-offset_ += size
       return result
     else if protobuf-type == PROTOBUF-TYPE-BYTES:
-      size := read-varint_
+      size := read-size_
       result := bytes_.copy read-offset_ read-offset_+size
       read-offset_ += size
       return result
@@ -240,7 +251,7 @@ class Reader_ implements Reader:
     prev-msg-end := msg-end
     is-packed := current-wire-type == PROTOBUF-WIRE-TYPE-LEN-DELIMITED and value-type < PROTOBUF-TYPE-STRING
     if is-packed:
-      size := read-varint_
+      size := read-size_
       msg-end = size + read-offset_
       while read-offset_ < msg-end:
         array.add construct-value.call
@@ -251,43 +262,66 @@ class Reader_ implements Reader:
 
   read-map map/Map [construct-key] [construct-value] -> Map:
     prev-msg-end := msg-end
-    msg-end = read-varint_ + read-offset_
+    msg-end = read-size_ + read-offset_
+    key := null
+    value := null
     while read-offset_ < msg-end:
-      key := null
+      current-offset := read-offset_
       read-field 1:
         key = construct-key.call
       read-field 2:
-        value := construct-value.call
-        if key != null:
-          map[key] = value
+        value = construct-value.call
+      if current-offset == read-offset_: skip-field_
     msg-end = prev-msg-end
 
+    // Encoders may omit keys and values that have the default value.
+    if key == null: key = construct-default_ construct-key
+    if value == null: value = construct-default_ construct-value
+    map[key] = value
     return map
+
+  /** Calls the $construct block so that it constructs the default value of its type. */
+  construct-default_ [construct] -> any:
+    saved-bytes := bytes_
+    saved-offset := read-offset_
+    saved-end := msg-end
+    bytes_ = ZEROES_
+    read-offset_ = 0
+    msg-end = ZEROES_.size
+    try:
+      return construct.call
+    finally:
+      bytes_ = saved-bytes
+      read-offset_ = saved-offset
+      msg-end = saved-end
 
   read-message [construct-message]:
     prev-msg-end := msg-end
-    msg-end = prev-msg-end == null ? bytes_.size : read-varint_ + read-offset_
+    msg-end = prev-msg-end == null ? bytes_.size : read-size_ + read-offset_
 
     while read-offset_ < msg-end:
       current-offset := read-offset_
       construct-message.call
 
-      if current-offset == read-offset_:
-        key := read-varint_
-        wire-type := key & 0b111
-        skip-element wire-type
+      if current-offset == read-offset_: skip-field_
 
     msg-end = prev-msg-end
+
+  skip-field_ -> none:
+    key := read-varint_
+    skip-element (key & 0b111)
 
   skip-element wire-type/int:
     if wire-type == PROTOBUF-WIRE-TYPE-VARINT:
       skip-varint_
-    else if wire-type == PROTOBUF-TYPE-INT64:
+    else if wire-type == PROTOBUF-WIRE-TYPE-64BIT:
       read-offset_ += 8
     else if wire-type == PROTOBUF-WIRE-TYPE-LEN-DELIMITED:
-      read-offset_ += read-varint_
+      // Read the size first, since doing so changes the offset.
+      size := read-size_
+      read-offset_ += size
     else if wire-type == PROTOBUF-WIRE-TYPE-32BIT:
-      read-offset_ + 4
+      read-offset_ += 4
     else:
       throw ERR-UNSUPPORTED-WIRE-TYPE
 
