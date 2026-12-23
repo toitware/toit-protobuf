@@ -19,7 +19,7 @@ class SourceContext extends _protobuf.Message:
         file_name = r.read_primitive _protobuf.PROTOBUF_TYPE_STRING
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING file_name --as_field=1
 
   num_fields_set -> int:

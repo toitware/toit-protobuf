@@ -19,7 +19,7 @@ class DoubleValue extends _protobuf.Message:
         value = r.read_primitive _protobuf.PROTOBUF_TYPE_DOUBLE
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_DOUBLE value --as_field=1
 
   num_fields_set -> int:
@@ -45,7 +45,7 @@ class FloatValue extends _protobuf.Message:
         value = r.read_primitive _protobuf.PROTOBUF_TYPE_FLOAT
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_FLOAT value --as_field=1
 
   num_fields_set -> int:
@@ -71,7 +71,7 @@ class Int64Value extends _protobuf.Message:
         value = r.read_primitive _protobuf.PROTOBUF_TYPE_INT64
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT64 value --as_field=1
 
   num_fields_set -> int:
@@ -97,7 +97,7 @@ class UInt64Value extends _protobuf.Message:
         value = r.read_primitive _protobuf.PROTOBUF_TYPE_UINT64
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_UINT64 value --as_field=1
 
   num_fields_set -> int:
@@ -123,7 +123,7 @@ class Int32Value extends _protobuf.Message:
         value = r.read_primitive _protobuf.PROTOBUF_TYPE_INT32
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 value --as_field=1
 
   num_fields_set -> int:
@@ -149,7 +149,7 @@ class UInt32Value extends _protobuf.Message:
         value = r.read_primitive _protobuf.PROTOBUF_TYPE_UINT32
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_UINT32 value --as_field=1
 
   num_fields_set -> int:
@@ -175,7 +175,7 @@ class BoolValue extends _protobuf.Message:
         value = r.read_primitive _protobuf.PROTOBUF_TYPE_BOOL
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL value --as_field=1
 
   num_fields_set -> int:
@@ -201,7 +201,7 @@ class StringValue extends _protobuf.Message:
         value = r.read_primitive _protobuf.PROTOBUF_TYPE_STRING
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --as_field=1
 
   num_fields_set -> int:
@@ -227,7 +227,7 @@ class BytesValue extends _protobuf.Message:
         value = r.read_primitive _protobuf.PROTOBUF_TYPE_BYTES
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_BYTES value --as_field=1
 
   num_fields_set -> int:

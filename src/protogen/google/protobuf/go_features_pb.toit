@@ -46,7 +46,7 @@ class GoFeatures extends _protobuf.Message:
         strip_enum_prefix = r.read_primitive _protobuf.PROTOBUF_TYPE_ENUM
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL legacy_unmarshal_json_enum --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM api_level --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM strip_enum_prefix --as_field=3

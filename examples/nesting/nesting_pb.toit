@@ -24,7 +24,7 @@ class Foo extends _protobuf.Message:
         s = r.read_primitive _protobuf.PROTOBUF_TYPE_STRING
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING s --as_field=1
 
   num_fields_set -> int:
@@ -55,7 +55,7 @@ class InnerMessage_Foo extends _protobuf.Message:
         i = r.read_primitive _protobuf.PROTOBUF_TYPE_ENUM
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM i --as_field=1
 
   num_fields_set -> int:
@@ -86,7 +86,7 @@ class InnerMessage extends _protobuf.Message:
         _enum = r.read_primitive _protobuf.PROTOBUF_TYPE_ENUM
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     foo.serialize w --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM _enum --as_field=2
 
@@ -121,7 +121,7 @@ class Message extends _protobuf.Message:
         enum_field = r.read_primitive _protobuf.PROTOBUF_TYPE_ENUM
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     foo.serialize w --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM enum_field --as_field=2
 
