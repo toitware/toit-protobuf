@@ -39,7 +39,7 @@ class CppFeatures extends _protobuf.Message:
         enum_name_uses_string_view = r.read_primitive _protobuf.PROTOBUF_TYPE_BOOL
 
   serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof
+    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL legacy_closed_enum --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM string_type --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL enum_name_uses_string_view --as_field=3

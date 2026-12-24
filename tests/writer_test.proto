@@ -1,0 +1,43 @@
+// Copyright (C) 2026 Toit contributors.
+// Use of this source code is governed by a Zero-Clause BSD license that can
+// be found in the tests/TESTS_LICENSE file.
+
+syntax = "proto3";
+
+enum Kind {
+  NONE = 0;
+  ONE = 1;
+}
+
+message Inner {
+  int32 a = 1;
+}
+
+message Choice {
+  oneof choice {
+    uint32 number = 1;
+    string text = 2;
+    Inner inner = 3;
+    bool flag = 4;
+    Kind kind = 5;
+    double real = 6;
+    bytes data = 7;
+  }
+}
+
+message Outer {
+  map<string, int32> string_to_int = 1;
+  map<int32, string> int_to_string = 2;
+  map<int32, double> int_to_double = 3;
+  map<string, Inner> string_to_inner = 4;
+  map<int32, Kind> int_to_kind = 5;
+  repeated Inner inners = 6;
+  Choice choice = 7;
+  repeated string strings = 8;
+  repeated Kind kinds = 9;
+  int32 after = 100;
+}
+
+message Wrapper {
+  Outer outer = 1;
+}
