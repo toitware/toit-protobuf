@@ -51,19 +51,19 @@ class MessageWithOneOf extends _protobuf.Message:
       r.read_field 2:
         value_s = r.read_primitive _protobuf.PROTOBUF_TYPE_STRING
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     if value_oneof_case_ == VALUE_I:
-      w.write_primitive _protobuf.PROTOBUF_TYPE_UINT32 value_ --as_field=VALUE_I --oneof --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_UINT32 value_ --as_field=VALUE_I --write_default
     if value_oneof_case_ == VALUE_S:
-      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value_ --as_field=VALUE_S --oneof --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value_ --as_field=VALUE_S --write_default
 
   num_fields_set -> int:
     return (value_oneof_case_ == null ? 0 : 1)
 
   protobuf_size -> int:
-    return (value_oneof_case_ == VALUE_I ? (_protobuf.size_primitive _protobuf.PROTOBUF_TYPE_UINT32 value_i --as_field=1 --in_array) : 0)
-      + (value_oneof_case_ == VALUE_S ? (_protobuf.size_primitive _protobuf.PROTOBUF_TYPE_STRING value_s --as_field=2 --in_array) : 0)
+    return (value_oneof_case_ == VALUE_I ? (_protobuf.size_primitive _protobuf.PROTOBUF_TYPE_UINT32 value_i --as_field=1 --write_default) : 0)
+      + (value_oneof_case_ == VALUE_S ? (_protobuf.size_primitive _protobuf.PROTOBUF_TYPE_STRING value_s --as_field=2 --write_default) : 0)
 
 // MESSAGE END: .MessageWithOneOf
 

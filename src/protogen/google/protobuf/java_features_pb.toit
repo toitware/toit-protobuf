@@ -37,8 +37,8 @@ class JavaFeatures extends _protobuf.Message:
       r.read_field 4:
         use_old_outer_classname_default = r.read_primitive _protobuf.PROTOBUF_TYPE_BOOL
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL legacy_closed_enum --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM utf8_validation --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL use_old_outer_classname_default --as_field=4

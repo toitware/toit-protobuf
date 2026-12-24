@@ -37,8 +37,8 @@ class Version extends _protobuf.Message:
       r.read_field 4:
         suffix = r.read_primitive _protobuf.PROTOBUF_TYPE_STRING
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 major --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 minor --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 patch --as_field=3
@@ -99,10 +99,10 @@ class CodeGeneratorRequest extends _protobuf.Message:
       r.read_field 3:
         compiler_version = Version.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_array _protobuf.PROTOBUF_TYPE_STRING file_to_generate --as_field=1: | value/string | 
-      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING parameter --as_field=2
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE proto_file --as_field=15: | value/_descriptor.FileDescriptorProto | 
       value.serialize w
@@ -165,8 +165,8 @@ class CodeGeneratorResponse_File extends _protobuf.Message:
       r.read_field 16:
         generated_code_info = _descriptor.GeneratedCodeInfo.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING name --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING insertion_point --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING content --as_field=15
@@ -224,8 +224,8 @@ class CodeGeneratorResponse extends _protobuf.Message:
         file = r.read_array _protobuf.PROTOBUF_TYPE_MESSAGE file:
           CodeGeneratorResponse_File.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING error --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_UINT64 supported_features --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 minimum_edition --as_field=3

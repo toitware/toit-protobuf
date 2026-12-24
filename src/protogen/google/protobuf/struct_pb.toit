@@ -26,8 +26,8 @@ class Struct extends _protobuf.Message:
           :
             Value.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_map _protobuf.PROTOBUF_TYPE_STRING _protobuf.PROTOBUF_TYPE_MESSAGE fields --as_field=1
       : | key/string | 
         w.write_primitive _protobuf.PROTOBUF_TYPE_STRING key
@@ -141,31 +141,31 @@ class Value extends _protobuf.Message:
       r.read_field 6:
         kind_list_value = ListValue.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     if kind_oneof_case_ == KIND_NULL_VALUE:
-      w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM kind_ --as_field=KIND_NULL_VALUE --oneof --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM kind_ --as_field=KIND_NULL_VALUE --write_default
     if kind_oneof_case_ == KIND_NUMBER_VALUE:
-      w.write_primitive _protobuf.PROTOBUF_TYPE_DOUBLE kind_ --as_field=KIND_NUMBER_VALUE --oneof --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_DOUBLE kind_ --as_field=KIND_NUMBER_VALUE --write_default
     if kind_oneof_case_ == KIND_STRING_VALUE:
-      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING kind_ --as_field=KIND_STRING_VALUE --oneof --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING kind_ --as_field=KIND_STRING_VALUE --write_default
     if kind_oneof_case_ == KIND_BOOL_VALUE:
-      w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL kind_ --as_field=KIND_BOOL_VALUE --oneof --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL kind_ --as_field=KIND_BOOL_VALUE --write_default
     if kind_oneof_case_ == KIND_STRUCT_VALUE:
-      kind_.serialize w --as_field=KIND_STRUCT_VALUE --oneof
+      kind_.serialize w --as_field=KIND_STRUCT_VALUE --write_default
     if kind_oneof_case_ == KIND_LIST_VALUE:
-      kind_.serialize w --as_field=KIND_LIST_VALUE --oneof
+      kind_.serialize w --as_field=KIND_LIST_VALUE --write_default
 
   num_fields_set -> int:
     return (kind_oneof_case_ == null ? 0 : 1)
 
   protobuf_size -> int:
-    return (kind_oneof_case_ == KIND_NULL_VALUE ? (_protobuf.size_primitive _protobuf.PROTOBUF_TYPE_ENUM kind_null_value --as_field=1 --in_array) : 0)
-      + (kind_oneof_case_ == KIND_NUMBER_VALUE ? (_protobuf.size_primitive _protobuf.PROTOBUF_TYPE_DOUBLE kind_number_value --as_field=2 --in_array) : 0)
-      + (kind_oneof_case_ == KIND_STRING_VALUE ? (_protobuf.size_primitive _protobuf.PROTOBUF_TYPE_STRING kind_string_value --as_field=3 --in_array) : 0)
-      + (kind_oneof_case_ == KIND_BOOL_VALUE ? (_protobuf.size_primitive _protobuf.PROTOBUF_TYPE_BOOL kind_bool_value --as_field=4 --in_array) : 0)
-      + (kind_oneof_case_ == KIND_STRUCT_VALUE ? (_protobuf.size_embedded_message (kind_struct_value.protobuf_size) --as_field=5 --in_array) : 0)
-      + (kind_oneof_case_ == KIND_LIST_VALUE ? (_protobuf.size_embedded_message (kind_list_value.protobuf_size) --as_field=6 --in_array) : 0)
+    return (kind_oneof_case_ == KIND_NULL_VALUE ? (_protobuf.size_primitive _protobuf.PROTOBUF_TYPE_ENUM kind_null_value --as_field=1 --write_default) : 0)
+      + (kind_oneof_case_ == KIND_NUMBER_VALUE ? (_protobuf.size_primitive _protobuf.PROTOBUF_TYPE_DOUBLE kind_number_value --as_field=2 --write_default) : 0)
+      + (kind_oneof_case_ == KIND_STRING_VALUE ? (_protobuf.size_primitive _protobuf.PROTOBUF_TYPE_STRING kind_string_value --as_field=3 --write_default) : 0)
+      + (kind_oneof_case_ == KIND_BOOL_VALUE ? (_protobuf.size_primitive _protobuf.PROTOBUF_TYPE_BOOL kind_bool_value --as_field=4 --write_default) : 0)
+      + (kind_oneof_case_ == KIND_STRUCT_VALUE ? (_protobuf.size_embedded_message (kind_struct_value.protobuf_size) --as_field=5 --write_default) : 0)
+      + (kind_oneof_case_ == KIND_LIST_VALUE ? (_protobuf.size_embedded_message (kind_list_value.protobuf_size) --as_field=6 --write_default) : 0)
 
 // MESSAGE END: .google.protobuf.Value
 
@@ -184,8 +184,8 @@ class ListValue extends _protobuf.Message:
         values = r.read_array _protobuf.PROTOBUF_TYPE_MESSAGE values:
           Value.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE values --as_field=1: | value/Value | 
       value.serialize w
 

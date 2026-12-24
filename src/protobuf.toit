@@ -43,17 +43,23 @@ interface Reader:
     return Reader_ in
 
 interface Writer:
-  write-primitive type/int value/any --as-field/int?=null --oneof/bool=false --in-array/bool=false -> int
-  write-array value-type/int array/List --as-field/int?=null --oneof/bool=false [serialize-value] -> int
-  write-map key-type/int value-type/int map/Map --as-field/int?=null --oneof/bool=false [serialize-key] [serialize-value] -> none
+  /**
+  Writes a primitive $value of the given $type.
+
+  If $as-field is non-null, a default value is skipped unless $write-default is
+    true (for example, for elements of an array or members of a oneof).
+  */
+  write-primitive type/int value/any --as-field/int?=null --write-default/bool=false -> int
+  write-array value-type/int array/List --as-field/int?=null [serialize-value] -> int
+  write-map key-type/int value-type/int map/Map --as-field/int?=null [serialize-key] [serialize-value] -> none
   /**
   Writes the header of an embedded message.
 
   An empty message is only written if it is an element of an array or map, or if
-    $in-array is true. Members of a oneof must set $in-array, since the presence of
-    the message is relevant for them.
+    $write-default is true. Members of a oneof must set $write-default, since the
+    presence of the message is relevant for them.
   */
-  write-message-header msg/Message --as-field/int?=null --oneof/bool=false --in-array/bool=false -> none
+  write-message-header msg/Message --as-field/int?=null --write-default/bool=false -> none
   reset -> none
 
   /**
@@ -68,7 +74,14 @@ interface Writer:
     return Writer_ out
 
 abstract class Message:
-  abstract serialize writer/Writer --as-field/int?=null --oneof/bool=false -> none
+  /**
+  Serializes this message to the $writer.
+
+  If $as-field is non-null, writes the message as an embedded field with that
+    field number. An empty embedded message is skipped unless $write-default is
+    true.
+  */
+  abstract serialize writer/Writer --as-field/int?=null --write-default/bool=false -> none
 
   abstract num-fields-set -> int
 
@@ -97,7 +110,7 @@ class FakeMessage_ extends Message:
 
   constructor .num-fields-set .protobuf-size:
 
-  serialize writer/Writer --as-field/int?=null --oneof/bool=false -> none:
+  serialize writer/Writer --as-field/int?=null --write-default/bool=false -> none:
 
   with num-fields-set/int protobuf-size/int -> Message:
     this.num-fields-set = num-fields-set
@@ -108,24 +121,24 @@ class FakeMessage_ extends Message:
 fakeMessage_ := FakeMessage_ 0 0
 
 /// Encodes a $Duration into a google.protobuf.Duration message.
-serialize-duration d/Duration w/Writer --as-field/int?=null --oneof/bool=false --in-array/bool=false:
+serialize-duration d/Duration w/Writer --as-field/int?=null --write-default/bool=false -> none:
   seconds := d.in-s
   nanos := d.in-ns % Duration.NANOSECONDS-PER-SECOND
   num-fields-set :=
     (seconds == 0 ? 0 : 1) +
       (nanos == 0 ? 0 : 1)
-  w.write-message-header (fakeMessage_.with num-fields-set (size-duration d)) --as-field=as-field --oneof=oneof --in-array=in-array
+  w.write-message-header (fakeMessage_.with num-fields-set (size-duration d)) --as-field=as-field --write-default=write-default
   if seconds != 0:
     w.write-primitive PROTOBUF-TYPE-INT64 seconds --as-field=1
   if nanos != 0:
     w.write-primitive PROTOBUF-TYPE-INT32 nanos --as-field=2
 
-size-duration d/Duration --as-field/int?=null --in-array/bool=false -> int:
+size-duration d/Duration --as-field/int?=null --write-default/bool=false -> int:
   seconds := d.in-s
   nanos := d.in-ns % Duration.NANOSECONDS-PER-SECOND
   msg-size := (size-primitive PROTOBUF-TYPE-INT64 seconds --as-field=1)
     + (size-primitive PROTOBUF-TYPE-INT32 nanos --as-field=2)
-  return size-embedded-message msg-size --as-field=as-field --in-array=in-array
+  return size-embedded-message msg-size --as-field=as-field --write-default=write-default
 
 /// Decodes a google.protobuf.Timestamp message into a $Time.
 deserialize-timestamp r/Reader -> Time:
@@ -141,24 +154,24 @@ deserialize-timestamp r/Reader -> Time:
   return result
 
 /// Encodes a $Time into a google.protobuf.Timestamp message.
-serialize-timestamp t/Time w/Writer --as-field/int?=null --oneof/bool=false --in-array/bool=false -> none:
+serialize-timestamp t/Time w/Writer --as-field/int?=null --write-default/bool=false -> none:
   seconds := t.s-since-epoch
   nanos := t.ns-part
   num-fields-set :=
     (seconds == 0 ? 0 : 1) +
       (nanos == 0 ? 0 : 1)
-  w.write-message-header (fakeMessage_.with num-fields-set (size-timestamp t)) --as-field=as-field --oneof=oneof --in-array=in-array
+  w.write-message-header (fakeMessage_.with num-fields-set (size-timestamp t)) --as-field=as-field --write-default=write-default
   if seconds != 0:
     w.write-primitive PROTOBUF-TYPE-INT64 seconds --as-field=1
   if nanos != 0:
     w.write-primitive PROTOBUF-TYPE-INT32 nanos --as-field=2
 
-size-timestamp t/Time --as-field/int?=null --in-array/bool=false -> int:
+size-timestamp t/Time --as-field/int?=null --write-default/bool=false -> int:
   seconds := t.s-since-epoch
   nanos := t.ns-part
   msg-size := (size-primitive PROTOBUF-TYPE-INT64 seconds --as-field=1)
     + (size-primitive PROTOBUF-TYPE-INT32 nanos --as-field=2)
-  return size-embedded-message msg-size --as-field=as-field --in-array=in-array
+  return size-embedded-message msg-size --as-field=as-field --write-default=write-default
 
 time-is-zero-epoch t/Time -> bool:
   return t.ns-part == 0 and t.s-since-epoch == 0
@@ -388,9 +401,9 @@ class Writer_ implements Writer:
       (out_ as old-bytes.Buffer).grow size
     return offset
 
-  write-primitive protobuf-type/int value/any --oneof/bool=false --as-field/int?=null --in-array/bool=false -> none:
+  write-primitive protobuf-type/int value/any --as-field/int?=null --write-default/bool=false -> none:
     as-field = as-field or collection-field
-    can-skip := not oneof and as-field and not in-array
+    can-skip := as-field != null and not write-default
     if protobuf-type == PROTOBUF-TYPE-DOUBLE:
       if can-skip and value == 0.0:
         return
@@ -433,9 +446,7 @@ class Writer_ implements Writer:
       offset := offset-reserved_ 8
       LITTLE-ENDIAN.put-int64 buffer_ offset value
     else if protobuf-type == PROTOBUF-TYPE-ENUM:
-      // Ignore $oneof: code that was generated by older versions of the generator
-      // computes a size of 0 for enums of a oneof that have the default value.
-      if as-field != null and not in-array and value == 0:
+      if can-skip and value == 0:
         return
       if as-field != null:
         write-key_ PROTOBUF-WIRE-TYPE-VARINT as-field
@@ -463,18 +474,18 @@ class Writer_ implements Writer:
     else:
       throw ERR-UNSUPPORTED-TYPE
 
-  write-array protobuf-value-type/int array/List --oneof/bool=false --as-field/int?=null [serialize-value] -> none:
+  write-array protobuf-value-type/int array/List --as-field/int?=null [serialize-value] -> none:
     if as-field == null:
       as-field = collection-field
+
+    if as-field != null and array.is-empty:
+      return
 
     should-pack := protobuf-value-type < PROTOBUF-TYPE-STRING
     size := 0
 
     if should-pack:
       size = size-array protobuf-value-type array
-
-    if not oneof and as-field != null and array.is-empty:
-      return
 
     curr-collection-field := collection-field
     if should-pack:
@@ -492,17 +503,17 @@ class Writer_ implements Writer:
 
     collection-field = curr-collection-field
 
-  write-map protobuf-key-type/int protobuf-value-type/int map/Map --oneof/bool=false --as-field/int?=null [serialize-key] [serialize-value] -> none:
+  write-map protobuf-key-type/int protobuf-value-type/int map/Map --as-field/int?=null [serialize-key] [serialize-value] -> none:
     if as-field == null:
       as-field = collection-field
-    if not oneof and as-field != null and map.is-empty:
+    if as-field != null and map.is-empty:
       return
 
     curr-collection-field := collection-field
 
     map.do: | k v |
       kv-size := size-map-entry_ protobuf-key-type protobuf-value-type k v
-      this.write-message-header (fakeMessage_.with 2 kv-size) --as-field=as-field --in-array
+      this.write-message-header (fakeMessage_.with 2 kv-size) --as-field=as-field --write-default
       collection-field = 1
       serialize-key.call k
       collection-field = 2
@@ -510,10 +521,10 @@ class Writer_ implements Writer:
 
     collection-field = curr-collection-field
 
-  write-message-header msg/Message --oneof/bool=false --as-field/int?=null --in-array/bool=false -> none:
+  write-message-header msg/Message --as-field/int?=null --write-default/bool=false -> none:
     if as-field == null:
       as-field = collection-field
-      in-array = true
+      write-default = true
 
     // We don't have to null the collection_field in this scenario.
     // All children of a message serialization will be with an --as_field set.
@@ -523,7 +534,7 @@ class Writer_ implements Writer:
       return
 
     size := msg.protobuf-size
-    if size == 0 and not in-array:
+    if size == 0 and not write-default:
       return
     write-key_ PROTOBUF-WIRE-TYPE-LEN-DELIMITED as-field
     write-varint_ size
@@ -545,11 +556,11 @@ size-array protobuf-value-type/int array/List --as-field/int?=null -> int:
   array.do:
     if should-pack:
       // Note we can never pack a type message
-      size += size-primitive protobuf-value-type it --in-array
+      size += size-primitive protobuf-value-type it --write-default
     else:
       size += protobuf-value-type == PROTOBUF-TYPE-MESSAGE ?
-        size-embedded-message (size-message_ it) --as-field=as-field --in-array :
-        size-primitive protobuf-value-type it --as-field=as-field --in-array
+        size-embedded-message (size-message_ it) --as-field=as-field --write-default :
+        size-primitive protobuf-value-type it --as-field=as-field --write-default
 
   if should-pack:
     return size-embedded-message size --as-field=as-field
@@ -559,14 +570,14 @@ size-map protobuf-key-type/int protobuf-value-type/int map/Map --as-field/int?=n
   size := 0
   map.do: | k v |
     kv-size := size-map-entry_ protobuf-key-type protobuf-value-type k v
-    size += size-embedded-message kv-size --as-field=as-field --in-array
+    size += size-embedded-message kv-size --as-field=as-field --write-default
   return size
 
 size-map-entry_ protobuf-key-type/int protobuf-value-type/int key/any value/any -> int:
   // Keys can't be messages.
   return (size-primitive protobuf-key-type key --as-field=1)
     + (protobuf-value-type == PROTOBUF-TYPE-MESSAGE
-        ? size-embedded-message (size-message_ value) --as-field=2 --in-array
+        ? size-embedded-message (size-message_ value) --as-field=2 --write-default
         : size-primitive protobuf-value-type value --as-field=2)
 
 /**
@@ -579,54 +590,54 @@ size-message_ message/any -> int:
   if message is Time: return size-timestamp message
   return message.protobuf-size
 
-size-embedded-message msg-size/int --as-field/int?=null --in-array/bool=false -> int:
-  if msg-size == 0 and not in-array:
+size-embedded-message msg-size/int --as-field/int?=null --write-default/bool=false -> int:
+  if msg-size == 0 and not write-default:
     return 0
   if as-field == null:
     return msg-size
   return (size-key_ as-field) + (varint.size msg-size) + msg-size
 
-size-primitive protobuf-type/int value/any --as-field/int?=null --in-array/bool=false -> int:
+size-primitive protobuf-type/int value/any --as-field/int?=null --write-default/bool=false -> int:
   header-size := as-field != null ? (size-key_ as-field) : 0
   if protobuf-type == PROTOBUF-TYPE-DOUBLE:
-    if value == 0.0 and not in-array:
+    if value == 0.0 and not write-default:
       return 0
     return header-size + 8
   else if protobuf-type == PROTOBUF-TYPE-FLOAT:
-    if value == 0.0 and not in-array:
+    if value == 0.0 and not write-default:
       return 0
     return header-size + 4
   else if PROTOBUF-TYPE-INT64 <= protobuf-type <= PROTOBUF-TYPE-INT32 or
           PROTOBUF-TYPE-UINT64 <= protobuf-type <= PROTOBUF-TYPE-UINT32:
-    if value == 0 and not in-array:
+    if value == 0 and not write-default:
       return 0
     return header-size + (varint.size value)
   else if PROTOBUF-TYPE-SINT64 <= protobuf-type <= PROTOBUF-TYPE-SINT32:
-    if value == 0 and not in-array:
+    if value == 0 and not write-default:
       return 0
     return header-size + (varint.size ((value >> 63) ^ (value << 1)))
   else if protobuf-type == PROTOBUF-TYPE-FIXED32 or protobuf-type == PROTOBUF-TYPE-SFIXED32:
-    if value == 0 and not in-array:
+    if value == 0 and not write-default:
       return 0
     return header-size + 4
   else if protobuf-type == PROTOBUF-TYPE-FIXED64 or protobuf-type == PROTOBUF-TYPE-SFIXED64:
-    if value == 0 and not in-array:
+    if value == 0 and not write-default:
       return 0
     return header-size + 8
   else if protobuf-type == PROTOBUF-TYPE-ENUM:
-    if value == 0 and not in-array:
+    if value == 0 and not write-default:
       return 0
     return header-size + (varint.size value)
   else if protobuf-type == PROTOBUF-TYPE-BOOL:
-    if not value and not in-array:
+    if not value and not write-default:
       return 0
     return header-size + 1
   else if protobuf-type == PROTOBUF-TYPE-STRING:
-    if value == "" and not in-array:
+    if value == "" and not write-default:
       return 0
     return header-size + (varint.size value.size) + value.size
   else if protobuf-type == PROTOBUF-TYPE-BYTES:
-    if value.is-empty and not in-array:
+    if value.is-empty and not write-default:
       return 0
     return header-size + (varint.size value.size) + value.size
   else:

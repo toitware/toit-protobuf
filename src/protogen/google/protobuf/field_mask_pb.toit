@@ -19,10 +19,10 @@ class FieldMask extends _protobuf.Message:
         paths = r.read_array _protobuf.PROTOBUF_TYPE_STRING paths:
           r.read_primitive _protobuf.PROTOBUF_TYPE_STRING
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_array _protobuf.PROTOBUF_TYPE_STRING paths --as_field=1: | value/string | 
-      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --write_default
 
   num_fields_set -> int:
     return (paths.is_empty ? 0 : 1)
