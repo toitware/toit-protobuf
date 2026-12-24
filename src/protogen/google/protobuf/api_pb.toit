@@ -59,8 +59,8 @@ class Api extends _protobuf.Message:
       r.read_field 7:
         syntax = r.read_primitive _protobuf.PROTOBUF_TYPE_ENUM
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING name --as_field=1
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE methods --as_field=2: | value/Method | 
       value.serialize w
@@ -143,8 +143,8 @@ class Method extends _protobuf.Message:
       r.read_field 7:
         syntax = r.read_primitive _protobuf.PROTOBUF_TYPE_ENUM
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING name --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING request_type_url --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL request_streaming --as_field=3
@@ -194,8 +194,8 @@ class Mixin extends _protobuf.Message:
       r.read_field 2:
         root = r.read_primitive _protobuf.PROTOBUF_TYPE_STRING
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING name --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING root --as_field=2
 

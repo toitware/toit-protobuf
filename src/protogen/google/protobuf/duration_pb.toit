@@ -24,8 +24,8 @@ class Duration extends _protobuf.Message:
       r.read_field 2:
         nanos = r.read_primitive _protobuf.PROTOBUF_TYPE_INT32
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT64 seconds --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 nanos --as_field=2
 

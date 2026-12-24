@@ -12,6 +12,7 @@ main:
   test-maps
   test-map-defaults
   test-empty-messages
+  test-repeated-defaults
   test-oneof-defaults
   test-core-objects
 
@@ -62,6 +63,13 @@ test-empty-messages:
   decoded := decode encoded
   expect-equals [1, 0, 2] (decoded.inners.map: it.a)
 
+test-repeated-defaults:
+  encoded := encode (Outer --strings=["a", "", "b"] --kinds=[Kind-ONE, Kind-NONE, Kind-ONE] --after=7)
+  expect-equals #[0x42, 1, 'a', 0x42, 0, 0x42, 1, 'b', 0x4a, 3, 1, 0, 1, 0xa0, 0x06, 7] encoded
+  decoded := decode encoded
+  expect-equals ["a", "", "b"] decoded.strings
+  expect-equals [Kind-ONE, Kind-NONE, Kind-ONE] decoded.kinds
+
 test-oneof-defaults:
   test-choice #[0x08, 0] Choice.CHOICE-NUMBER: it.choice-number = 0
   test-choice #[0x12, 0] Choice.CHOICE-TEXT: it.choice-text = ""
@@ -100,8 +108,13 @@ test-core-objects:
   expect-equals 8
       protobuf.size-map protobuf.PROTOBUF-TYPE-INT32 protobuf.PROTOBUF-TYPE-MESSAGE times --as-field=1
 
-  // A default value in a oneof.
+  // Default values in a oneof.
   buffer = io.Buffer
-  protobuf.serialize-duration Duration.ZERO (protobuf.Writer buffer) --as-field=1 --oneof --in-array
+  protobuf.serialize-duration Duration.ZERO (protobuf.Writer buffer) --as-field=1 --write-default
   expect-equals #[0x0a, 0] buffer.bytes
-  expect-equals 2 (protobuf.size-duration Duration.ZERO --as-field=1 --in-array)
+  expect-equals 2 (protobuf.size-duration Duration.ZERO --as-field=1 --write-default)
+
+  buffer = io.Buffer
+  protobuf.serialize-timestamp protobuf.TIME-ZERO-EPOCH (protobuf.Writer buffer) --as-field=1 --write-default
+  expect-equals #[0x0a, 0] buffer.bytes
+  expect-equals 2 (protobuf.size-timestamp protobuf.TIME-ZERO-EPOCH --as-field=1 --write-default)

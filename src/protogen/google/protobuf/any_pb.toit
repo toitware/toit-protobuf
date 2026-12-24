@@ -24,8 +24,8 @@ class Any extends _protobuf.Message:
       r.read_field 2:
         value = r.read_primitive _protobuf.PROTOBUF_TYPE_BYTES
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING type_url --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_BYTES value --as_field=2
 

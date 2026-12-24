@@ -34,8 +34,8 @@ class FileDescriptorSet extends _protobuf.Message:
         file = r.read_array _protobuf.PROTOBUF_TYPE_MESSAGE file:
           FileDescriptorProto.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE file --as_field=1: | value/FileDescriptorProto | 
       value.serialize w
 
@@ -140,16 +140,16 @@ class FileDescriptorProto extends _protobuf.Message:
       r.read_field 14:
         edition = r.read_primitive _protobuf.PROTOBUF_TYPE_ENUM
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING name --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING package --as_field=2
     w.write_array _protobuf.PROTOBUF_TYPE_STRING dependency --as_field=3: | value/string | 
-      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --write_default
     w.write_array _protobuf.PROTOBUF_TYPE_INT32 public_dependency --as_field=10: | value/int | 
-      w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 value --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 value --write_default
     w.write_array _protobuf.PROTOBUF_TYPE_INT32 weak_dependency --as_field=11: | value/int | 
-      w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 value --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 value --write_default
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE message_type --as_field=4: | value/DescriptorProto | 
       value.serialize w
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE enum_type --as_field=5: | value/EnumDescriptorProto | 
@@ -222,8 +222,8 @@ class DescriptorProto_ExtensionRange extends _protobuf.Message:
       r.read_field 3:
         options = ExtensionRangeOptions.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 start --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 end --as_field=2
     options.serialize w --as_field=3
@@ -260,8 +260,8 @@ class DescriptorProto_ReservedRange extends _protobuf.Message:
       r.read_field 2:
         end = r.read_primitive _protobuf.PROTOBUF_TYPE_INT32
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 start --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 end --as_field=2
 
@@ -350,8 +350,8 @@ class DescriptorProto extends _protobuf.Message:
         reserved_name = r.read_array _protobuf.PROTOBUF_TYPE_STRING reserved_name:
           r.read_primitive _protobuf.PROTOBUF_TYPE_STRING
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING name --as_field=1
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE field --as_field=2: | value/FieldDescriptorProto | 
       value.serialize w
@@ -369,7 +369,7 @@ class DescriptorProto extends _protobuf.Message:
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE reserved_range --as_field=9: | value/DescriptorProto_ReservedRange | 
       value.serialize w
     w.write_array _protobuf.PROTOBUF_TYPE_STRING reserved_name --as_field=10: | value/string | 
-      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --write_default
 
   num_fields_set -> int:
     return (name.is_empty ? 0 : 1)
@@ -441,8 +441,8 @@ class ExtensionRangeOptions_Declaration extends _protobuf.Message:
       r.read_field 6:
         repeated = r.read_primitive _protobuf.PROTOBUF_TYPE_BOOL
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 number --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING full_name --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING type --as_field=3
@@ -498,8 +498,8 @@ class ExtensionRangeOptions extends _protobuf.Message:
       r.read_field 3:
         verification = r.read_primitive _protobuf.PROTOBUF_TYPE_ENUM
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE uninterpreted_option --as_field=999: | value/UninterpretedOption | 
       value.serialize w
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE declaration --as_field=2: | value/ExtensionRangeOptions_Declaration | 
@@ -622,8 +622,8 @@ class FieldDescriptorProto extends _protobuf.Message:
       r.read_field 17:
         proto3_optional = r.read_primitive _protobuf.PROTOBUF_TYPE_BOOL
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING name --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 number --as_field=3
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM label --as_field=4
@@ -684,8 +684,8 @@ class OneofDescriptorProto extends _protobuf.Message:
       r.read_field 2:
         options = OneofOptions.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING name --as_field=1
     options.serialize w --as_field=2
 
@@ -720,8 +720,8 @@ class EnumDescriptorProto_EnumReservedRange extends _protobuf.Message:
       r.read_field 2:
         end = r.read_primitive _protobuf.PROTOBUF_TYPE_INT32
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 start --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 end --as_field=2
 
@@ -775,8 +775,8 @@ class EnumDescriptorProto extends _protobuf.Message:
         reserved_name = r.read_array _protobuf.PROTOBUF_TYPE_STRING reserved_name:
           r.read_primitive _protobuf.PROTOBUF_TYPE_STRING
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING name --as_field=1
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE value --as_field=2: | value/EnumValueDescriptorProto | 
       value.serialize w
@@ -784,7 +784,7 @@ class EnumDescriptorProto extends _protobuf.Message:
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE reserved_range --as_field=4: | value/EnumDescriptorProto_EnumReservedRange | 
       value.serialize w
     w.write_array _protobuf.PROTOBUF_TYPE_STRING reserved_name --as_field=5: | value/string | 
-      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --write_default
 
   num_fields_set -> int:
     return (name.is_empty ? 0 : 1)
@@ -828,8 +828,8 @@ class EnumValueDescriptorProto extends _protobuf.Message:
       r.read_field 3:
         options = EnumValueOptions.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING name --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 number --as_field=2
     options.serialize w --as_field=3
@@ -873,8 +873,8 @@ class ServiceDescriptorProto extends _protobuf.Message:
       r.read_field 3:
         options = ServiceOptions.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING name --as_field=1
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE method --as_field=2: | value/MethodDescriptorProto | 
       value.serialize w
@@ -936,8 +936,8 @@ class MethodDescriptorProto extends _protobuf.Message:
       r.read_field 6:
         server_streaming = r.read_primitive _protobuf.PROTOBUF_TYPE_BOOL
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING name --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING input_type --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING output_type --as_field=3
@@ -1104,8 +1104,8 @@ class FileOptions extends _protobuf.Message:
         uninterpreted_option = r.read_array _protobuf.PROTOBUF_TYPE_MESSAGE uninterpreted_option:
           UninterpretedOption.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING java_package --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING java_outer_classname --as_field=8
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL java_multiple_files --as_field=10
@@ -1228,8 +1228,8 @@ class MessageOptions extends _protobuf.Message:
         uninterpreted_option = r.read_array _protobuf.PROTOBUF_TYPE_MESSAGE uninterpreted_option:
           UninterpretedOption.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL message_set_wire_format --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL no_standard_descriptor_accessor --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL deprecated --as_field=3
@@ -1311,8 +1311,8 @@ class FieldOptions_EditionDefault extends _protobuf.Message:
       r.read_field 2:
         value = r.read_primitive _protobuf.PROTOBUF_TYPE_STRING
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM edition --as_field=3
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --as_field=2
 
@@ -1358,8 +1358,8 @@ class FieldOptions_FeatureSupport extends _protobuf.Message:
       r.read_field 4:
         edition_removed = r.read_primitive _protobuf.PROTOBUF_TYPE_ENUM
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM edition_introduced --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM edition_deprecated --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING deprecation_warning --as_field=3
@@ -1473,8 +1473,8 @@ class FieldOptions extends _protobuf.Message:
         uninterpreted_option = r.read_array _protobuf.PROTOBUF_TYPE_MESSAGE uninterpreted_option:
           UninterpretedOption.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM ctype --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL packed --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM jstype --as_field=6
@@ -1485,7 +1485,7 @@ class FieldOptions extends _protobuf.Message:
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL debug_redact --as_field=16
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM retention --as_field=17
     w.write_array _protobuf.PROTOBUF_TYPE_ENUM targets --as_field=19: | value/int/*enum<FieldOptions_OptionTargetType>*/ | 
-      w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM value --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM value --write_default
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE edition_defaults --as_field=20: | value/FieldOptions_EditionDefault | 
       value.serialize w
     features.serialize w --as_field=21
@@ -1548,8 +1548,8 @@ class OneofOptions extends _protobuf.Message:
         uninterpreted_option = r.read_array _protobuf.PROTOBUF_TYPE_MESSAGE uninterpreted_option:
           UninterpretedOption.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     features.serialize w --as_field=1
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE uninterpreted_option --as_field=999: | value/UninterpretedOption | 
       value.serialize w
@@ -1603,8 +1603,8 @@ class EnumOptions extends _protobuf.Message:
         uninterpreted_option = r.read_array _protobuf.PROTOBUF_TYPE_MESSAGE uninterpreted_option:
           UninterpretedOption.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL allow_alias --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL deprecated --as_field=3
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL deprecated_legacy_json_field_conflicts --as_field=6
@@ -1667,8 +1667,8 @@ class EnumValueOptions extends _protobuf.Message:
         uninterpreted_option = r.read_array _protobuf.PROTOBUF_TYPE_MESSAGE uninterpreted_option:
           UninterpretedOption.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL deprecated --as_field=1
     features.serialize w --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL debug_redact --as_field=3
@@ -1719,8 +1719,8 @@ class ServiceOptions extends _protobuf.Message:
         uninterpreted_option = r.read_array _protobuf.PROTOBUF_TYPE_MESSAGE uninterpreted_option:
           UninterpretedOption.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     features.serialize w --as_field=34
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL deprecated --as_field=33
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE uninterpreted_option --as_field=999: | value/UninterpretedOption | 
@@ -1777,8 +1777,8 @@ class MethodOptions extends _protobuf.Message:
         uninterpreted_option = r.read_array _protobuf.PROTOBUF_TYPE_MESSAGE uninterpreted_option:
           UninterpretedOption.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL deprecated --as_field=33
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM idempotency_level --as_field=34
     features.serialize w --as_field=35
@@ -1820,8 +1820,8 @@ class UninterpretedOption_NamePart extends _protobuf.Message:
       r.read_field 2:
         is_extension = r.read_primitive _protobuf.PROTOBUF_TYPE_BOOL
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING name_part --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_BOOL is_extension --as_field=2
 
@@ -1885,8 +1885,8 @@ class UninterpretedOption extends _protobuf.Message:
       r.read_field 8:
         aggregate_value = r.read_primitive _protobuf.PROTOBUF_TYPE_STRING
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE name --as_field=2: | value/UninterpretedOption_NamePart | 
       value.serialize w
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING identifier_value --as_field=3
@@ -2009,8 +2009,8 @@ class FeatureSet extends _protobuf.Message:
       r.read_field 7:
         enforce_naming_style = r.read_primitive _protobuf.PROTOBUF_TYPE_ENUM
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM field_presence --as_field=1
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM enum_type --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM repeated_field_encoding --as_field=3
@@ -2066,8 +2066,8 @@ class FeatureSetDefaults_FeatureSetEditionDefault extends _protobuf.Message:
       r.read_field 5:
         fixed_features = FeatureSet.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM edition --as_field=3
     overridable_features.serialize w --as_field=4
     fixed_features.serialize w --as_field=5
@@ -2110,8 +2110,8 @@ class FeatureSetDefaults extends _protobuf.Message:
       r.read_field 5:
         maximum_edition = r.read_primitive _protobuf.PROTOBUF_TYPE_ENUM
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE defaults --as_field=1: | value/FeatureSetDefaults_FeatureSetEditionDefault | 
       value.serialize w
     w.write_primitive _protobuf.PROTOBUF_TYPE_ENUM minimum_edition --as_field=4
@@ -2171,16 +2171,16 @@ class SourceCodeInfo_Location extends _protobuf.Message:
         leading_detached_comments = r.read_array _protobuf.PROTOBUF_TYPE_STRING leading_detached_comments:
           r.read_primitive _protobuf.PROTOBUF_TYPE_STRING
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_array _protobuf.PROTOBUF_TYPE_INT32 path --as_field=1: | value/int | 
-      w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 value --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 value --write_default
     w.write_array _protobuf.PROTOBUF_TYPE_INT32 span --as_field=2: | value/int | 
-      w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 value --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 value --write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING leading_comments --as_field=3
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING trailing_comments --as_field=4
     w.write_array _protobuf.PROTOBUF_TYPE_STRING leading_detached_comments --as_field=6: | value/string | 
-      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_STRING value --write_default
 
   num_fields_set -> int:
     return (path.is_empty ? 0 : 1)
@@ -2212,8 +2212,8 @@ class SourceCodeInfo extends _protobuf.Message:
         location = r.read_array _protobuf.PROTOBUF_TYPE_MESSAGE location:
           SourceCodeInfo_Location.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE location --as_field=1: | value/SourceCodeInfo_Location | 
       value.serialize w
 
@@ -2271,10 +2271,10 @@ class GeneratedCodeInfo_Annotation extends _protobuf.Message:
       r.read_field 5:
         semantic = r.read_primitive _protobuf.PROTOBUF_TYPE_ENUM
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_array _protobuf.PROTOBUF_TYPE_INT32 path --as_field=1: | value/int | 
-      w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 value --in_array
+      w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 value --write_default
     w.write_primitive _protobuf.PROTOBUF_TYPE_STRING source_file --as_field=2
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 begin --as_field=3
     w.write_primitive _protobuf.PROTOBUF_TYPE_INT32 end --as_field=4
@@ -2310,8 +2310,8 @@ class GeneratedCodeInfo extends _protobuf.Message:
         annotation = r.read_array _protobuf.PROTOBUF_TYPE_MESSAGE annotation:
           GeneratedCodeInfo_Annotation.deserialize r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     w.write_array _protobuf.PROTOBUF_TYPE_MESSAGE annotation --as_field=1: | value/GeneratedCodeInfo_Annotation | 
       value.serialize w
 

@@ -878,15 +878,13 @@ func (g *generator) writeSerializeMethod(w *toit.Writer, fields []*fieldType, on
 	w.StartFunctionDecl("serialize")
 	w.Parameter("w", "_protobuf.Writer")
 	w.ParameterWithDefault("--as_field", "int?", "null")
-	w.ParameterWithDefault("--oneof", "bool", "false")
+	w.ParameterWithDefault("--write_default", "bool", "false")
 	w.EndFunctionDecl("none")
 
 	w.StartCall("w.write_message_header")
 	w.Argument("this")
 	w.Argument("--as_field=as_field")
-	w.Argument("--oneof=oneof")
-	// Members of a oneof must be written even if they are empty.
-	w.Argument("--in_array=oneof")
+	w.Argument("--write_default=write_default")
 	w.EndCall(true)
 
 	if len(fields) == 0 {
@@ -909,7 +907,7 @@ func (g *generator) writeSerializeMethod(w *toit.Writer, fields []*fieldType, on
 	return nil
 }
 
-func (g *generator) writeSerializeList(w *toit.Writer, fieldName string, fieldType *fieldType, asField *string, oneofFieldName *string) error {
+func (g *generator) writeSerializeList(w *toit.Writer, fieldName string, fieldType *fieldType, asField *string) error {
 	protoType, err := protobufTypeConst(fieldType.valueType.field.GetType())
 	if err != nil {
 		return err
@@ -921,16 +919,18 @@ func (g *generator) writeSerializeList(w *toit.Writer, fieldName string, fieldTy
 	return util.FirstError(
 		w.StartCall("w.write_array"),
 		w.Argument("_protobuf."+protoType),
-		w.Argument(g.getSerializeFieldName(fieldName, oneofFieldName, nil)),
-		writeSerializeNamedArguments(w, asField, oneofFieldName != nil, false),
+		w.Argument(g.getSerializeFieldName(fieldName, nil, nil)),
+		writeAsFieldArgument(w, asField),
 		w.StartBlock(false, "value/"+toitType),
-		g.writeSerializeField(w, fieldType.valueType, "value", nil, nil, &fieldName, true),
+		// Repeated primitives must be written even if they have the default value.
+		// Repeated messages always write their header because as_field is null.
+		g.writeSerializeField(w, fieldType.valueType, "value", nil, nil, &fieldName, fieldType.valueType.class == fieldTypeClassPrimitive),
 		w.EndBlock(false),
 		w.EndCall(true),
 	)
 }
 
-func (g *generator) writeSerializeMap(w *toit.Writer, fieldName string, fieldType *fieldType, asField *string, oneofFieldName *string) error {
+func (g *generator) writeSerializeMap(w *toit.Writer, fieldName string, fieldType *fieldType, asField *string) error {
 	keyProtoType, err := protobufTypeConst(fieldType.keyType.field.GetType())
 	if err != nil {
 		return err
@@ -951,8 +951,8 @@ func (g *generator) writeSerializeMap(w *toit.Writer, fieldName string, fieldTyp
 		w.StartCall("w.write_map"),
 		w.Argument("_protobuf."+keyProtoType),
 		w.Argument("_protobuf."+valueProtoType),
-		w.Argument(g.getSerializeFieldName(fieldName, oneofFieldName, nil)),
-		writeSerializeNamedArguments(w, asField, oneofFieldName != nil, false),
+		w.Argument(g.getSerializeFieldName(fieldName, nil, nil)),
+		writeAsFieldArgument(w, asField),
 		w.StartBlock(true, "key/"+keyToitType),
 		g.writeSerializeField(w, fieldType.keyType, "key", nil, nil, &fieldName, false),
 		w.EndBlock(true),
@@ -963,18 +963,18 @@ func (g *generator) writeSerializeMap(w *toit.Writer, fieldName string, fieldTyp
 	)
 }
 
-func writeSerializeNamedArguments(w *toit.Writer, asField *string, oneof bool, inArray bool) error {
-	if asField != nil {
-		if err := w.NamedArgument("--as_field", *asField); err != nil {
-			return err
-		}
+func writeAsFieldArgument(w *toit.Writer, asField *string) error {
+	if asField == nil {
+		return nil
 	}
-	if oneof {
-		if err := w.NamedArgument("--oneof", ""); err != nil {
-			return err
-		}
-	}
-	return writeInArrayArgument(w, inArray)
+	return w.NamedArgument("--as_field", *asField)
+}
+
+func writeSerializeNamedArguments(w *toit.Writer, asField *string, writeDefault bool) error {
+	return util.FirstError(
+		writeAsFieldArgument(w, asField),
+		writeDefaultArgument(w, writeDefault),
+	)
 }
 
 func (g *generator) getSerializeFieldName(fieldName string, oneofFieldName *string, collectionField *string) string {
@@ -990,7 +990,7 @@ func (g *generator) getSerializeFieldName(fieldName string, oneofFieldName *stri
 	return "_serialize_" + fieldName
 }
 
-func (g *generator) writeSerializeMessage(w *toit.Writer, fieldType *fieldType, fieldName string, asField *string, oneofFieldName *string, collectionField *string) error {
+func (g *generator) writeSerializeMessage(w *toit.Writer, fieldType *fieldType, fieldName string, asField *string, oneofFieldName *string, collectionField *string, writeDefault bool) error {
 	if g.options.CoreObjects {
 		fnName := ""
 		if fieldType.t.Name() == coreDurationMessage {
@@ -1005,7 +1005,7 @@ func (g *generator) writeSerializeMessage(w *toit.Writer, fieldType *fieldType, 
 				w.StartCall(fnName),
 				w.Argument(fieldName),
 				w.Argument("w"),
-				writeSerializeNamedArguments(w, asField, oneofFieldName != nil, oneofFieldName != nil),
+				writeSerializeNamedArguments(w, asField, writeDefault),
 				w.EndCall(true),
 			)
 		}
@@ -1014,12 +1014,12 @@ func (g *generator) writeSerializeMessage(w *toit.Writer, fieldType *fieldType, 
 	return util.FirstError(
 		w.StartCall(g.getSerializeFieldName(fieldName, oneofFieldName, collectionField)+".serialize"),
 		w.Argument("w"),
-		writeSerializeNamedArguments(w, asField, oneofFieldName != nil, false),
+		writeSerializeNamedArguments(w, asField, writeDefault),
 		w.EndCall(true),
 	)
 }
 
-func (g *generator) writeSerializePrimitive(w *toit.Writer, fieldName string, fieldType *fieldType, asField *string, oneofFieldName *string, collectionField *string, inArray bool) error {
+func (g *generator) writeSerializePrimitive(w *toit.Writer, fieldName string, fieldType *fieldType, asField *string, oneofFieldName *string, collectionField *string, writeDefault bool) error {
 	ft := fieldType.field.GetType()
 	protoType, err := protobufTypeConst(ft)
 	if err != nil {
@@ -1029,8 +1029,7 @@ func (g *generator) writeSerializePrimitive(w *toit.Writer, fieldName string, fi
 		w.StartCall("w.write_primitive"),
 		w.Argument("_protobuf."+protoType),
 		w.Argument(g.getSerializeFieldName(fieldName, oneofFieldName, collectionField)),
-		// Members of a oneof must be written even if they have the default value.
-		writeSerializeNamedArguments(w, asField, oneofFieldName != nil, inArray || oneofFieldName != nil),
+		writeSerializeNamedArguments(w, asField, writeDefault),
 		w.EndCall(true),
 	)
 }
@@ -1043,13 +1042,14 @@ func (g *generator) writeSerializeOneofField(w *toit.Writer, fieldType *fieldTyp
 		w.StartCall("if"),
 		w.Argument(oneof.CaseName+" == "+fieldConstant),
 		w.StartBlock(false),
-		g.writeSerializeField(w, fieldType, oneof.FieldName, &fieldConstant, &fieldName, nil, false),
+		// Members of a oneof must be written even if they have the default value.
+		g.writeSerializeField(w, fieldType, oneof.FieldName, &fieldConstant, &fieldName, nil, true),
 		w.EndBlock(false),
 		w.EndCall(true),
 	)
 }
 
-func (g *generator) writeSerializeField(w *toit.Writer, fieldType *fieldType, fieldName string, asField *string, oneofFieldName *string, collectionField *string, inArray bool) error {
+func (g *generator) writeSerializeField(w *toit.Writer, fieldType *fieldType, fieldName string, asField *string, oneofFieldName *string, collectionField *string, writeDefault bool) error {
 	if fieldName == "" {
 		fieldName = uniqueName(fieldType.field.GetName(), reservedFieldNames, "_")
 		fieldNumber := strconv.Itoa(int(fieldType.field.GetNumber()))
@@ -1057,13 +1057,13 @@ func (g *generator) writeSerializeField(w *toit.Writer, fieldType *fieldType, fi
 	}
 	switch fieldType.class {
 	case fieldTypeClassList:
-		return g.writeSerializeList(w, fieldName, fieldType, asField, oneofFieldName)
+		return g.writeSerializeList(w, fieldName, fieldType, asField)
 	case fieldTypeClassMap:
-		return g.writeSerializeMap(w, fieldName, fieldType, asField, oneofFieldName)
+		return g.writeSerializeMap(w, fieldName, fieldType, asField)
 	case fieldTypeClassObject:
-		return g.writeSerializeMessage(w, fieldType, fieldName, asField, oneofFieldName, collectionField)
+		return g.writeSerializeMessage(w, fieldType, fieldName, asField, oneofFieldName, collectionField, writeDefault)
 	case fieldTypeClassPrimitive:
-		return g.writeSerializePrimitive(w, fieldName, fieldType, asField, oneofFieldName, collectionField, inArray)
+		return g.writeSerializePrimitive(w, fieldName, fieldType, asField, oneofFieldName, collectionField, writeDefault)
 	default:
 		return fmt.Errorf("unknown fieldType: %v for field: %s", fieldType.class, fieldType.field.GetName())
 	}
@@ -1189,11 +1189,11 @@ func (g *generator) writeProtobufSizeMethod(w *toit.Writer, fields []*fieldType,
 	return nil
 }
 
-func writeInArrayArgument(w *toit.Writer, inArray bool) error {
-	if !inArray {
+func writeDefaultArgument(w *toit.Writer, writeDefault bool) error {
+	if !writeDefault {
 		return nil
 	}
-	return w.NamedArgument("--in_array", "")
+	return w.NamedArgument("--write_default", "")
 }
 
 func (g *generator) writeProtobufSizeField(w *toit.Writer, fieldType *fieldType, oneofTypes []*oneofType) error {
@@ -1251,7 +1251,7 @@ func (g *generator) writeProtobufSizeField(w *toit.Writer, fieldType *fieldType,
 					w.StartCall("_protobuf.size_duration"),
 					w.Argument(fieldName),
 					w.NamedArgument("--as_field", strconv.Itoa(int(fieldType.field.GetNumber()))),
-					writeInArrayArgument(w, isOneof),
+					writeDefaultArgument(w, isOneof),
 					w.EndParens(),
 					w.EndCall(false),
 				); err != nil {
@@ -1264,7 +1264,7 @@ func (g *generator) writeProtobufSizeField(w *toit.Writer, fieldType *fieldType,
 					w.StartCall("_protobuf.size_timestamp"),
 					w.Argument(fieldName),
 					w.NamedArgument("--as_field", strconv.Itoa(int(fieldType.field.GetNumber()))),
-					writeInArrayArgument(w, isOneof),
+					writeDefaultArgument(w, isOneof),
 					w.EndParens(),
 					w.EndCall(false),
 				); err != nil {
@@ -1279,7 +1279,7 @@ func (g *generator) writeProtobufSizeField(w *toit.Writer, fieldType *fieldType,
 			w.StartCall("_protobuf.size_embedded_message"),
 			w.Argument("("+fieldName+".protobuf_size)"),
 			w.NamedArgument("--as_field", strconv.Itoa(int(fieldType.field.GetNumber()))),
-			writeInArrayArgument(w, isOneof),
+			writeDefaultArgument(w, isOneof),
 			w.EndParens(),
 			w.EndCall(false),
 		); err != nil {
@@ -1297,7 +1297,7 @@ func (g *generator) writeProtobufSizeField(w *toit.Writer, fieldType *fieldType,
 			w.Argument("_protobuf."+protoType),
 			w.Argument(fieldName),
 			w.NamedArgument("--as_field", strconv.Itoa(int(fieldType.field.GetNumber()))),
-			writeInArrayArgument(w, isOneof),
+			writeDefaultArgument(w, isOneof),
 			w.EndParens(),
 			w.EndCall(false),
 		); err != nil {

@@ -26,8 +26,8 @@ class TimeObject extends _protobuf.Message:
       r.read_field 2:
         Duration = _protobuf.deserialize_duration r
 
-  serialize w/_protobuf.Writer --as_field/int?=null --oneof/bool=false -> none:
-    w.write_message_header this --as_field=as_field --oneof=oneof --in_array=oneof
+  serialize w/_protobuf.Writer --as_field/int?=null --write_default/bool=false -> none:
+    w.write_message_header this --as_field=as_field --write_default=write_default
     _protobuf.serialize_timestamp Time w --as_field=1
     _protobuf.serialize_duration Duration w --as_field=2
 
